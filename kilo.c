@@ -114,7 +114,7 @@ static struct editorConfig E;
 enum KEY_ACTION{
         KEY_NULL = 0,       /* NULL */
         CTRL_C = 3,         /* Ctrl-c */
-        CTRL_D = 4,         /* Ctrl-d */
+aaaaaaa CTRL_D = 4,         /* Ctrl-d */
         CTRL_F = 6,         /* Ctrl-f */
         CTRL_H = 8,         /* Ctrl-h */
         TAB = 9,            /* Tab */
@@ -907,13 +907,15 @@ void editorRefreshScreen(void) {
             }
             continue;
         }
-
+        char linebuf[18];
+        int linelen = snprintf(linebuf, sizeof(linebuf), "\x1b[90m%4d | \x1b[39m", filerow + 1);
+        abAppend(&ab, linebuf, linelen);
         r = &E.row[filerow];
 
         int len = r->rsize - E.coloff;
         int current_color = -1;
         if (len > 0) {
-            if (len > E.screencols) len = E.screencols;
+            if (len > E.screencols - 7) len = E.screencols - 7;
             char *c = r->render+E.coloff;
             unsigned char *hl = r->hl+E.coloff;
             int j;
@@ -990,7 +992,7 @@ void editorRefreshScreen(void) {
             cx++;
         }
     }
-    snprintf(buf,sizeof(buf),"\x1b[%d;%dH",E.cy+1,cx);
+    snprintf(buf,sizeof(buf),"\x1b[%d;%dH",E.cy+1,cx+7);
     abAppend(&ab,buf,strlen(buf));
     abAppend(&ab,"\x1b[?25h",6); /* Show cursor. */
     write(STDOUT_FILENO,ab.b,ab.len);
@@ -1307,3 +1309,4 @@ int main(int argc, char **argv) {
     }
     return 0;
 }
+
